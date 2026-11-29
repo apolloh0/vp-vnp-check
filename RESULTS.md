@@ -1,7 +1,8 @@
 # VP ≠ VNP: verification results
 
-Run date: 2026-11-24. **All three steps passed.** There are two caveats, both below: a `sorry`-check defect in the
-version of the script used for Step 1, and Step 3's sandbox running in best-effort mode.
+Run dates: Step 1 on 2026-11-28 (re-run with the corrected script); Steps 2 and 3 on 2026-11-24. **All three steps
+passed.** There is one caveat, below: Step 3's sandbox ran in best-effort mode. An earlier Step 1 run, on 2026-11-24,
+used a script version with a defective `sorry` check; that is described under Step 1.
 
 - Repository: https://github.com/anthropics/formal-math, folder `vp-vnp/`
 - Commit checked: `11b6c7e3c927df2658f513b6b68ea7f8929c62c5` (confirmed with `git rev-parse HEAD`)
@@ -12,22 +13,24 @@ version of the script used for Step 1, and Step 3's sandbox running in best-effo
 
 The run logs are not part of this repository. The quoted lines below are copied verbatim from them.
 
-## Step 1: build and axioms: PASS (with a script defect, since fixed)
+## Step 1: build and axioms: PASS
 
-The script took 18m19s. Check lines from `summary.txt`:
+Run on 2026-11-28 with `verify-vp-vnp.sh` exactly as in this repository (sha256
+`e0ff3e04b1439a8cfcdddbbe2dfd7b30b23347e8d02e17a2f047f9d9a40b4c4c`), in a new, empty work folder. The script took
+17m51s. Check lines from `summary.txt` (each starts with the clock time and the time since the start):
 
 ```
-PASS  Statement.lean is the reviewed file (sha256 f090345dafa13c7629ff0c0737bb1c2fe5d60e8b2d08372281cbb2e65b506ffd)
-PASS  Mathlib cache fetched
-PASS  lake build succeeded
-PASS  sorry warnings: 0, all in Challenge.lean (expected 5)
-PASS  Solution.mainTheorem uses only standard axioms
-PASS  Solution.mainTheoremApprox uses only standard axioms
-PASS  Solution.separation uses only standard axioms
-PASS  Solution.separationClosure uses only standard axioms
-PASS  Solution.permanent_over_real uses only standard axioms
-RESULT: PASS. The headline theorems build and rest only on Lean's three standard axioms.
-Not covered here: the comparator/nanoda re-check (Linux only) and whether Statement.lean says what is claimed.
+[17:10:48 +0m09s] PASS  Statement.lean is the reviewed file (sha256 f090345dafa13c7629ff0c0737bb1c2fe5d60e8b2d08372281cbb2e65b506ffd)
+[17:12:42 +2m03s] PASS  Mathlib cache fetched
+[17:28:14 +17m35s] PASS  lake build succeeded
+[17:28:14 +17m35s] PASS  sorry warnings: 5, all in Challenge.lean (it has 5 sorry lines)
+[17:28:29 +17m50s] PASS  Solution.mainTheorem uses only standard axioms
+[17:28:29 +17m50s] PASS  Solution.mainTheoremApprox uses only standard axioms
+[17:28:29 +17m50s] PASS  Solution.separation uses only standard axioms
+[17:28:29 +17m50s] PASS  Solution.separationClosure uses only standard axioms
+[17:28:29 +17m50s] PASS  Solution.permanent_over_real uses only standard axioms
+[17:28:30 +17m51s] RESULT: PASS. The headline theorems build and rest only on Lean's three standard axioms.
+[17:28:30 +17m51s] Not covered here: the comparator/nanoda re-check (Linux only) and whether Statement.lean says what is claimed.
 ```
 
 Axiom lines (`axioms.log`):
@@ -42,14 +45,7 @@ Axiom lines (`axioms.log`):
 
 `lake build` ended with `Build completed successfully (9032 jobs).`
 
-### The `sorry` check in that run could not fail
-
-The line `sorry warnings: 0, all in Challenge.lean (expected 5)` reports 0 where 5 were expected. Lean 4.33.1 prints
-``declaration uses `sorry` `` with backticks, but the version of the script used for this run searched for
-`declaration uses 'sorry'` with single quotes. That pattern never matched, so the check passed without testing anything.
-
-A manual re-check of `build.log` with the correct pattern found exactly 5 `sorry` warnings, all in `Challenge.lean`.
-No other line of the log mentions `sorry`:
+`build.log` contains exactly 5 `sorry` warnings, all in `Challenge.lean`. No other line of the log mentions `sorry`:
 
 ```
 warning: Challenge.lean:17:8: declaration uses `sorry`
@@ -59,13 +55,20 @@ warning: Challenge.lean:26:8: declaration uses `sorry`
 warning: Challenge.lean:29:8: declaration uses `sorry`
 ```
 
-So the conclusion stands. The axiom check also rules out `sorry` in the headline theorems on its own, because a `sorry`
-would appear there as `sorryAx`.
+The axiom check also rules out `sorry` in the headline theorems on its own, because a `sorry` would appear there as
+`sorryAx`.
 
-**About the script in this repository:** `verify-vp-vnp.sh` here is the corrected version, edited after the run above.
-Its `sorry` check matches either quote style (`declaration uses .sorry.`) and fails when the count differs from the
-number of bare `sorry` lines in `Challenge.lean`. **This exact version has not been re-run.** Its output wording for
-that check also differs from the line quoted above.
+### History: the `sorry` check in the first run could not fail
+
+The first Step 1 run, on 2026-11-24, used an earlier version of the script and reported
+`sorry warnings: 0, all in Challenge.lean (expected 5)`. Lean 4.33.1 prints ``declaration uses `sorry` `` with
+backticks, but that version searched for `declaration uses 'sorry'` with single quotes. The pattern never matched, so
+the check passed without testing anything. A manual re-check of that run's `build.log` found the same 5 warnings as
+above, so its conclusion stood.
+
+The script in this repository is the corrected version. Its `sorry` check matches either quote style
+(`declaration uses .sorry.`) and fails when the count differs from the number of bare `sorry` lines in
+`Challenge.lean`. **This exact version was run on 2026-11-28**, and its output is quoted above.
 
 ## Step 2: known-answer probes: all proved
 
