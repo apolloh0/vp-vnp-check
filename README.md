@@ -4,7 +4,8 @@ A reproduction kit for an independent check of the Lean 4 formalisation of **VP 
 [anthropics/formal-math](https://github.com/anthropics/formal-math) (folder `vp-vnp/`), at commit
 [`11b6c7e3c927df2658f513b6b68ea7f8929c62c5`](https://github.com/anthropics/formal-math/tree/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp).
 
-The results of the run are in [RESULTS.md](RESULTS.md).
+The results of the run are in [RESULTS.md](RESULTS.md). The write-up is
+[What Did Lean Actually Prove?](https://gradprop.org/posts/what-did-lean-actually-prove) on Gradprop.
 
 ## Contents
 
